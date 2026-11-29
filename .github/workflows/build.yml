@@ -8,25 +8,28 @@ on:
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        config:
-          - name: Windows
-            os: windows-latest
-
-    name: ${{ matrix.config.name }}
-    runs-on: ${{ matrix.config.os }}
+    name: Windows
+    runs-on: windows-latest
 
     steps:
       - uses: actions/checkout@v4
+
+      - name: Find the bindings version that matches Geode v5.11.2
+        id: b
+        shell: bash
+        run: |
+          git clone --depth 1 --branch v5.11.2 https://github.com/geode-sdk/geode.git sdkprobe
+          git -C sdkprobe ls-tree HEAD
+          SHA=$(git -C sdkprobe ls-tree HEAD bindings | awk '{print $3}')
+          echo "Matching bindings commit: $SHA"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
 
       - name: Build the mod
         uses: geode-sdk/build-geode-mod@main
         with:
           sdk: v5.11.2
-          bindings: vwtfafa/bindings
-          bindings-ref: fix/2.2081-depends
+          bindings: geode-sdk/bindings
+          bindings-ref: ${{ steps.b.outputs.sha }}
           combine: true
 
   package:
