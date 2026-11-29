@@ -81,7 +81,7 @@ static void applyFake(GJGameLevel* lvl) {
 
 // ---------------------------------------------------------------- popup
 
-class FakeRatePopup : public Popup<GJGameLevel*> {
+class FakeRatePopup : public Popup {
 protected:
 	GJGameLevel* m_lvl = nullptr;
 	FakeData m_data;
@@ -90,7 +90,8 @@ protected:
 	CCLabelBMFont* m_featLabel = nullptr;
 	CCMenuItemToggler* m_coinToggle = nullptr;
 
-	bool setup(GJGameLevel* level) override {
+	bool init(GJGameLevel* level) {
+		if (!Popup::init(300.f, 240.f)) return false;
 		m_lvl = level;
 		m_data = loadFake(level);
 		this->setTitle("Fake Rate");
@@ -178,7 +179,7 @@ protected:
 public:
 	static FakeRatePopup* create(GJGameLevel* level) {
 		auto ret = new FakeRatePopup();
-		if (ret->initAnchored(300.f, 240.f, level)) {
+		if (ret->init(level)) {
 			ret->autorelease();
 			return ret;
 		}
