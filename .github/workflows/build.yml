@@ -25,7 +25,8 @@ jobs:
         uses: geode-sdk/build-geode-mod@main
         with:
           sdk: v5.11.2
-          bindings-ref: v5.11.2
+          bindings: vwtfafa/bindings
+          bindings-ref: fix/2.2081-depends
           combine: true
 
   package:
